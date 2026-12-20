@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DocuMind AI · Document intelligence</title>
+    <link rel="icon" href="/mark.svg" />
+    <script>
+      if (location.protocol !== "file:") {
+        document.documentElement.classList.toggle(
+          "dark",
+          localStorage.theme === "dark",
+        );
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root">
+      <main
+        id="local-help"
+        style="max-width: 30rem; margin: 12vh auto; padding: 1.5rem; font: 16px/1.6 system-ui, sans-serif; color: #202039"
+      >
+        <h1 style="color: #7133e7">DocuMind AI</h1>
+        <p>You opened a project file. DocuMind runs through a local web server.</p>
+        <a
+          href="http://localhost:5173/"
+          style="display: inline-block; background: #7133e7; color: white; padding: .7rem 1.2rem; border-radius: .6rem; text-decoration: none"
+        >Open DocuMind AI →</a>
+        <p>If the server is offline, open PowerShell in the DocuMind-AI folder and run <code>.\scripts\launch.ps1</code>. Once it starts, use the link above.</p>
+      </main>
+    </div>
+    <script>
+      if (location.protocol !== "file:") {
+        document.getElementById("local-help").remove();
+      }
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

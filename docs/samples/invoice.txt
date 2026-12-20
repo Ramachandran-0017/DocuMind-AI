@@ -1,0 +1,9 @@
+Invoice number: INV-019
+Vendor name: Paper Leaf
+Customer name: Harbor Ltd
+Invoice date: 2026-03-12
+Due date: 2026-04-12
+Item: Notebook | 2 | 100 | 200
+Subtotal: 200
+Tax: 10
+Total amount: INR 210

@@ -1,0 +1,31 @@
+{
+  "model": "sentence-transformers/all-MiniLM-L6-v2",
+  "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "provider": "extractive",
+  "questions": 8,
+  "keyword": {
+    "recall_at_3": 0.75,
+    "mrr_at_3": 0.75,
+    "first_claim_contains_answer": 0.75,
+    "quotes_present": 0.75,
+    "first_citation_correct": 0.75,
+    "seconds": 0.014869500000713742
+  },
+  "semantic": {
+    "recall_at_3": 1.0,
+    "mrr_at_3": 1.0,
+    "first_claim_contains_answer": 1.0,
+    "quotes_present": 1.0,
+    "first_citation_correct": 1.0,
+    "seconds": 0.0720870000004652
+  },
+  "hybrid": {
+    "recall_at_3": 1.0,
+    "mrr_at_3": 1.0,
+    "first_claim_contains_answer": 1.0,
+    "quotes_present": 1.0,
+    "first_citation_correct": 1.0,
+    "seconds": 0.06976810000014666
+  },
+  "unrelated_refused": true
+}

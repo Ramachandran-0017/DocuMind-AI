@@ -1,0 +1,62 @@
+name: Validation
+on: [push, pull_request, workflow_dispatch]
+concurrency:
+  group: validation-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: documind_test
+          POSTGRES_USER: documind
+          POSTGRES_PASSWORD: ${{ github.run_id }}-ephemeral
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U documind" --health-interval 5s --health-retries 10
+    env:
+      PYTHONPATH: backend:.
+      TESSDATA_PREFIX: /usr/share/tesseract-ocr/5/tessdata
+      DATABASE_URL: postgresql+psycopg://documind:${{ github.run_id }}-ephemeral@127.0.0.1/documind_test
+      TEST_DATABASE_URL: postgresql+psycopg://documind:${{ github.run_id }}-ephemeral@127.0.0.1/documind_test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: {python-version: "3.11"}
+      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr-eng
+      - run: pip install -r backend/dev.txt pip-audit
+      - run: ruff check backend ml scripts && ruff format --check backend ml scripts
+      - run: alembic -c backend/alembic.ini upgrade head && alembic -c backend/alembic.ini check
+      - run: pytest --cov=app --cov-report=term-missing
+      - run: pip-audit
+  ui:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: {node-version: 24}
+      - run: npm ci
+      - run: npm run lint && npm test && npm run build
+      - run: npm audit --audit-level=high
+  containers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: {python-version: "3.11"}
+      - run: python scripts/init_env.py && pip install httpx
+      - run: docker compose config --quiet && docker compose build
+      - run: docker compose up -d --wait --wait-timeout 300
+      - run: python scripts/smoke.py
+      - if: always()
+        run: docker compose down

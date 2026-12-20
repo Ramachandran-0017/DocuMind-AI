@@ -1,0 +1,213 @@
+{
+  "version": "20261213T131504Z",
+  "sklearn": "1.8.0",
+  "trained_at": "2026-12-13T13:15:04.478453+00:00",
+  "sha256": "a09f9eb3d430c7310213800ffbde0a6f060bf76d1656b3b55d299bc9f46fd356",
+  "distribution": {
+    "Invoice": 45,
+    "Receipt": 45,
+    "Resume": 45,
+    "Contract": 45,
+    "Research paper": 45,
+    "Business report": 45,
+    "Employee policy": 45,
+    "Other": 45
+  },
+  "average_words": 10.497222222222222,
+  "splits": [
+    216,
+    72,
+    72
+  ],
+  "labels": [
+    "Business report",
+    "Contract",
+    "Employee policy",
+    "Invoice",
+    "Other",
+    "Receipt",
+    "Research paper",
+    "Resume"
+  ],
+  "confusion": [
+    [
+      8,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      9,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      9,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      8,
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      9,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      9,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      9,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      9
+    ]
+  ],
+  "validation": [
+    {
+      "name": "Naive Bayes",
+      "parameter": 0.1,
+      "accuracy": 0.9027777777777778,
+      "precision": 0.9182449494949495,
+      "recall": 0.9027777777777777,
+      "macro_f1": 0.9021591970121381,
+      "weighted_f1": 0.9021591970121382
+    },
+    {
+      "name": "Naive Bayes",
+      "parameter": 1.0,
+      "accuracy": 0.9444444444444444,
+      "precision": 0.95625,
+      "recall": 0.9444444444444444,
+      "macro_f1": 0.9452330274214948,
+      "weighted_f1": 0.9452330274214948
+    },
+    {
+      "name": "Naive Bayes",
+      "parameter": 5.0,
+      "accuracy": 0.9166666666666666,
+      "precision": 0.9241477272727273,
+      "recall": 0.9166666666666666,
+      "macro_f1": 0.9133513931888545,
+      "weighted_f1": 0.9133513931888544
+    },
+    {
+      "name": "Logistic Regression",
+      "parameter": 0.1,
+      "accuracy": 0.9305555555555556,
+      "precision": 0.9361111111111111,
+      "recall": 0.9305555555555556,
+      "macro_f1": 0.9274423804609563,
+      "weighted_f1": 0.9274423804609564
+    },
+    {
+      "name": "Logistic Regression",
+      "parameter": 1.0,
+      "accuracy": 0.9861111111111112,
+      "precision": 0.9875,
+      "recall": 0.9861111111111112,
+      "macro_f1": 0.9860681114551083,
+      "weighted_f1": 0.9860681114551083
+    },
+    {
+      "name": "Logistic Regression",
+      "parameter": 5.0,
+      "accuracy": 0.9861111111111112,
+      "precision": 0.9875,
+      "recall": 0.9861111111111112,
+      "macro_f1": 0.9860681114551083,
+      "weighted_f1": 0.9860681114551083
+    },
+    {
+      "name": "Linear SVM",
+      "parameter": 0.1,
+      "accuracy": 0.9722222222222222,
+      "precision": 0.975,
+      "recall": 0.9722222222222222,
+      "macro_f1": 0.9721362229102166,
+      "weighted_f1": 0.9721362229102167
+    },
+    {
+      "name": "Linear SVM",
+      "parameter": 1.0,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "macro_f1": 1.0,
+      "weighted_f1": 1.0
+    },
+    {
+      "name": "Linear SVM",
+      "parameter": 5.0,
+      "accuracy": 0.9861111111111112,
+      "precision": 0.9875,
+      "recall": 0.9861111111111112,
+      "macro_f1": 0.9860681114551084,
+      "weighted_f1": 0.9860681114551083
+    }
+  ],
+  "selected": {
+    "name": "Linear SVM",
+    "parameter": 1.0,
+    "accuracy": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "macro_f1": 1.0,
+    "weighted_f1": 1.0
+  },
+  "test": {
+    "accuracy": 0.9722222222222222,
+    "precision": 0.9736111111111111,
+    "recall": 0.9722222222222222,
+    "macro_f1": 0.9721792225662194,
+    "weighted_f1": 0.9721792225662195
+  }
+}

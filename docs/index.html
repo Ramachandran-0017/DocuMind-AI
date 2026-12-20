@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="A guided tour of DocuMind AI, a Python and React document intelligence project with OCR, supervised classification and cited search.">
+  <title>DocuMind AI | Project walkthrough</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;font:16px/1.6 system-ui,sans-serif;color:#191b31;background:linear-gradient(155deg,#f3eeff,white 40%,#f8fafc)}
+    main,header,footer{max-width:1120px;margin:auto;padding:0 5%}
+    header,footer,nav,.stats{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    header{padding-block:28px;font-weight:750;font-size:21px;letter-spacing:-.04em}
+    b,a,em{color:#6d28d9;font-style:normal}
+    a{font-size:15px;font-weight:600;text-underline-offset:4px;letter-spacing:normal}
+    h1,h2,h3{letter-spacing:-.045em;line-height:1.1;margin:0}
+    h1{font-size:clamp(38px,6vw,68px);max-width:840px;margin:12px 0 22px}
+    h2{font-size:clamp(26px,4vw,36px);margin:48px 0 18px}
+    p,small,footer{color:#52586f}
+    p{max-width:740px;margin:12px 0 22px}
+    .kicker{font-size:12px;font-weight:700;letter-spacing:.13em;color:#6d28d9;text-transform:uppercase;margin-top:36px}
+    nav{justify-content:flex-start;gap:7px;margin:32px 0 12px}
+    button{cursor:pointer;font:600 14px system-ui;color:#34334e;background:white;border:1px solid #dedbe8;padding:10px 16px;border-radius:24px}
+    button:hover{border-color:#7c3aed}
+    button[aria-pressed=true]{background:#7031df;color:white;border-color:#7031df}
+    :focus-visible{outline:3px solid #9260ed;outline-offset:3px}
+    figure{margin:0;background:white;border:1px solid #e3dff1;border-radius:18px;overflow:hidden;box-shadow:0 20px 52px -30px #4c248b59}
+    img{display:block;width:100%;max-height:680px;object-fit:contain;background:#f8fafc}
+    figcaption{padding:15px 20px;border-top:1px solid #e3dff1;font-size:15px}
+    .stats{align-items:stretch;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+    article{padding:22px;background:#f1edff;border-radius:14px}
+    article b{display:block;font-size:32px;letter-spacing:-.04em}
+    article p{margin:4px 0;font-size:15px}
+    footer{padding-block:36px;font-size:14px}
+    @media(max-width:480px){button{padding:9px 12px}nav{gap:6px}.kicker{margin-top:12px}header{padding-block:20px}}
+  </style>
+</head>
+<body>
+  <header><span>DocuMind <b>AI</b></span><a id="repo" hidden>View source on GitHub ↗</a></header>
+  <main>
+    <div class="kicker">Project walkthrough · Synthetic documents</div>
+    <h1>From scanned documents to <em>answers with evidence.</em></h1>
+    <p>DocuMind reads uploaded files, classifies them and finds passages that answer a question. This screenshot tour uses a test account with an invoice, a contract and an employee policy. It runs without a login and accepts no uploads.</p>
+    <nav aria-label="Choose a screenshot">
+      <button aria-pressed="true" data-view="chat">Cited answer</button>
+      <button aria-pressed="false" data-view="dashboard">Dashboard</button>
+      <button aria-pressed="false" data-view="library-mobile">Mobile library</button>
+      <button aria-pressed="false" data-view="analytics-mobile">Model analytics</button>
+    </nav>
+    <figure>
+      <a id="full" href="screens/chat.png" aria-label="Open the current screenshot at full size"><img id="screen" src="screens/chat.png" alt="Chat showing the INR 210 invoice total and its source passage"></a>
+      <figcaption id="caption" aria-live="polite">The answer quotes INR 210. Expanding citation 1 shows the exact passage on page 1 of invoice.txt.</figcaption>
+    </figure>
+    <h2>How the answer is found</h2>
+    <p>FastAPI saves each document under its owner. The processor reads native text or uses Tesseract OCR on scans. A trained linear SVM predicts the category. MiniLM encodes overlapping passages for Qdrant. Hybrid search ranks authorized passages using cosine similarity and keyword coverage.</p>
+    <p>The default mode quotes matching sentences. The application also includes optional text generation adapters. A user can open the original evidence, correct structured fields and export CSV or JSON.</p>
+    <h2>What the tests measured</h2>
+    <div class="stats">
+      <article><b>70 / 72</b><p>Correct classifications on held-out synthetic examples across eight categories.</p></article>
+      <article><b>8 / 8</b><p>Expected passages in the top three for hybrid search. Keyword search found six.</p></article>
+      <article><b>26 tests</b><p>The backend suite passed on SQLite and PostgreSQL with 87% statement coverage.</p></article>
+    </div>
+    <p>Short examples share phrases across splits. These checks establish a baseline for the project. Real-world accuracy still needs independent evaluation.</p>
+    <a href="samples/invoice.txt">Read the sample invoice ↗</a>
+  </main>
+  <footer>Python · FastAPI · scikit-learn · Qdrant · React · TypeScript</footer>
+  <script>
+    const screenImage=document.getElementById("screen");
+    const caption=document.getElementById("caption");
+    const full=document.getElementById("full");
+    const views={
+      chat:[screenImage.alt,caption.textContent],
+      dashboard:["Upload activity and three completed documents","The dashboard shows actual processing counts, categories and activity for this test account."],
+      "library-mobile":["Document library in dark mode on a phone","The mobile library lets a user find a file by name, category or processing status."],
+      "analytics-mobile":["Held-out classifier metrics and confusion matrix","The analytics page displays the measured results of the selected linear SVM and its version."]
+    };
+    const buttons=document.querySelectorAll("button[data-view]");
+    for(const button of buttons) button.addEventListener("click",()=>{
+      const key=button.dataset.view;
+      for(const other of buttons)other.setAttribute("aria-pressed",String(button===other));
+      screenImage.src=full.href="screens/"+key+".png";
+      [screenImage.alt,caption.textContent]=views[key];
+    });
+    const user=location.hostname.match(/^([a-z0-9-]+)\.github\.io$/i);
+    const repo=location.pathname.split("/")[1];
+    if(user && /^[\w.-]+$/.test(repo) && repo!=="index.html"){
+      const link=document.getElementById("repo");
+      link.href="https://github.com/"+user[1]+"/"+repo;
+      link.hidden=false;
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+**
+!backend/
+!backend/**
+!ml/
+!ml/models/
+!ml/models/**
+!scripts/
+!scripts/admin.py
+**/__pycache__/
+**/.env
+backend/tests/
