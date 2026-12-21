@@ -1,56 +1,21 @@
-name: Publish walkthrough
+name: Check browser workspace
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths:
-      - "docs/index.html"
-      - "docs/screens/**"
-      - "docs/samples/invoice.txt"
-      - "scripts/build_pages.py"
-      - ".github/workflows/pages.yml"
+    paths: ["index.html", "browser/**", "workspace/**", "docs/samples/**", "scripts/build_pages.py", ".github/workflows/pages.yml"]
   pull_request:
-    paths:
-      - "docs/**"
-      - "scripts/build_pages.py"
-      - ".github/workflows/pages.yml"
-
+    paths: ["index.html", "browser/**", "workspace/**", "docs/samples/**", "scripts/build_pages.py", ".github/workflows/pages.yml"]
 permissions:
   contents: read
-
 jobs:
-  build:
+  check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with: {persist-credentials: false}
-      - name: Assemble and check the public files
-        run: python3 scripts/build_pages.py
-      - name: Explain first-time setup
-        if: github.event_name == 'push' && !github.event.repository.has_pages
-        run: echo "Enable Settings → Pages → GitHub Actions, then run Publish walkthrough from main." >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
-        if: github.event_name != 'pull_request'
-        with:
-          path: _site
-
-  deploy:
-    needs: build
-    if: >-
-      github.ref == 'refs/heads/main' &&
-      (github.event_name == 'workflow_dispatch' ||
-      (github.event_name == 'push' && github.event.repository.has_pages))
-    runs-on: ubuntu-latest
-    concurrency:
-      group: github-pages
-      cancel-in-progress: false
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Publish static walkthrough
-        id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with: {node-version: 24}
+      - run: cd browser && npm ci && node build.mjs
+      - run: git diff --exit-code -- workspace
+      - run: python3 scripts/build_pages.py

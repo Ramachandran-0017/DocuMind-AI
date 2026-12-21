@@ -1,10 +1,12 @@
 # DocuMind AI
 
+**[Open the live workspace](https://ramachandran-0017.github.io/DocuMind-AI/)** · Upload a document or try the samples immediately. No account required.
+
 **Search scans and office files, review structured records, and trace an answer to its page.** A Python and TypeScript portfolio project for document processing, supervised learning and retrieval-augmented generation (RAG).
 
 A finance team may need both an exact invoice number and an answer to “when do we have to pay?” This project keeps the original file, searchable passages, corrected fields and conversation evidence separate. Each can be inspected independently. The default workflow runs on a CPU without an LLM account.
 
-[Windows setup](#windows-quick-start) · [GitHub Pages](#github-pages-walkthrough) · [Code walkthrough](docs/LEARN.md) · [API](docs/API.md) · [Architecture decision](docs/ADR-001.md) · [Interview guide](docs/INTERVIEW.md) · [Build record](PROJECT_STATUS.md)
+[Windows setup](#windows-quick-start) · [GitHub Pages](#github-pages-workspace) · [Code walkthrough](docs/LEARN.md) · [API](docs/API.md) · [Architecture decision](docs/ADR-001.md) · [Interview guide](docs/INTERVIEW.md) · [Build record](PROJECT_STATUS.md)
 
 ![Workspace showing the three synthetic files used in the Chrome test](docs/screens/dashboard.png)
 
@@ -68,15 +70,13 @@ In a second terminal at the same root run `npm.cmd --prefix frontend ci` and `np
 
 For a disconnected demo after caching MiniLM, set `$env:HF_HUB_OFFLINE="1"`. The `lexical` encoder is for tests and explicitly skips neural inference. Configuring an external provider transmits document content for summaries, extraction and answers and can incur charges. Review data permissions first. In Docker Desktop use `http://host.docker.internal:11434` for a reachable Ollama host.
 
-## GitHub Pages walkthrough
+## GitHub Pages workspace
 
-Open `docs/index.html` locally for an interactive tour of the dashboard, citation viewer, mobile library and model analytics. The tour uses synthetic data. It requires no account. Sign-in, uploads and live inference require the full application.
+The [browser workspace](https://ramachandran-0017.github.io/DocuMind-AI/) reads PDF, DOCX, TXT, JPG and PNG files in the current tab. It uses PDF.js, local English OCR, labeled field extraction and keyword-ranked excerpts with links to the source text. Refreshing clears uploaded files. Export JSON to keep the extracted text. Uploads are limited to 15 MB each, 80 PDF pages and one million extracted characters. OCR can make mistakes.
 
-1. Push the repository to GitHub on `main`. On GitHub Free the repository needs to be public for Pages.
-2. In **Settings → Pages → Build and deployment** set **Source** to **GitHub Actions**.
-3. Open **Actions → Publish walkthrough → Run workflow**. Choose **main** and start it. Open the URL shown by the successful deployment.
+The full application described above provides accounts, persistent storage, embeddings and generative answers. It requires a separate backend deployment.
 
-The first push can skip deployment until Pages is enabled. Later pushes to the walkthrough files on `main` trigger publication. Pull requests only build and check the tour. To inspect exactly what will be uploaded, run `python scripts/build_pages.py` from the repository root. The generated `_site` directory contains one HTML page, four screenshots and one sample invoice. No API services or credentials are required. See [GitHub's Pages publishing settings](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
+Pages publishes the root of main. To rebuild, use Node 24 and run `cd browser`, `npm ci`, then `node build.mjs`. Commit the browser sources and generated workspace assets together. From the repository root, run `python scripts/build_pages.py` with a fresh _site directory followed by `python -m http.server 8182 --directory _site --bind 127.0.0.1`.
 
 ## Docker deployment
 
