@@ -20,3 +20,4 @@ pandas
 scikit-learn==1.8.0
 joblib
 matplotlib
+setuptools==84.2.1
