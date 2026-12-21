@@ -40,6 +40,67 @@ def storage(method, url, headers, content, timeout):
     return httpx.Response(200, content=objects.get(url, b""), request=httpx.Request(method, url))
 
 
+def check_import(c):
+    from tempfile import TemporaryDirectory
+
+    from app.api.auth import hasher
+    from app.db import Base, Chunk, Doc, Page, User
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import Session
+
+    from deploy.transfer import migrate
+
+    source = create_engine("sqlite://")
+    Base.metadata.create_all(source)
+    password = secrets.token_urlsafe()
+    message = b"Total amount: INR 210"
+    with TemporaryDirectory() as location, Session(source) as session:
+        session.add(
+            User(
+                id="u",
+                name="Test Reader",
+                email="transfer@example.org",
+                password=hasher.hash(password),
+            )
+        )
+        session.flush()
+        session.add(
+            Doc(
+                id="d",
+                name="original.txt",
+                ext=".txt",
+                size=len(message),
+                user_id="u",
+                status="Completed",
+                pages=1,
+            )
+        )
+        session.flush()
+        session.add(Page(id="p", doc_id="d", number=1, text=message.decode(), ocr=False))
+        session.flush()
+        session.add(Chunk(id="chunk", page_id="p", text=message.decode(), position=0))
+        session.commit()
+        folder = Path(location)
+        (folder / "files").mkdir()
+        (folder / "files" / "d").write_bytes(message)
+        migrate(source, folder)
+        result = c.post(
+            "/api/v1/auth/login", json={"email": "transfer@example.org", "password": password}
+        ).raise_for_status()
+        headers = {"Authorization": "Bearer " + result.json()["access_token"]}
+        assert c.get("/api/v1/documents/d/download", headers=headers).content == message
+        assert (
+            c.post("/api/v1/search/semantic", headers=headers, json={"query": "total amount"})
+            .raise_for_status()
+            .json()[0]["document_id"]
+            == "d"
+        )
+        c.request(
+            "DELETE", "/api/v1/auth/me", headers=headers, json={"password": password}
+        ).raise_for_status()
+        assert not objects
+
+
 def register(client):
     password = secrets.token_urlsafe(24)
     res = client.post(
@@ -58,6 +119,7 @@ with (
     TestClient(app, base_url="https://documind.test") as c,
 ):
     assert c.get("/api/v1/ready").status_code == 200
+    check_import(c)
     a, pa = register(c)
     b, pb = register(c)
     data = Path("docs/samples/invoice.txt").read_bytes()

@@ -32,6 +32,6 @@ CREATE TABLE documind.vectors (
 );
 REVOKE ALL ON ALL TABLES IN SCHEMA documind FROM PUBLIC, anon, authenticated;
 INSERT INTO storage.buckets (id,name,public,file_size_limit)
-VALUES ('documind','documind',false,4000000);
+VALUES ('documind','documind',false,5000000);
 COMMIT;""")
 Path("deploy/schema.sql").write_text("\n".join(sql) + "\n", encoding="utf8")
