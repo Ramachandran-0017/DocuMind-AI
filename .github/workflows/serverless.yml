@@ -1,0 +1,33 @@
+name: Serverless integration
+on:
+  push:
+    branches: [vercel-supabase]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_DB: documind_test
+          POSTGRES_PASSWORD: ${{ github.run_id }}-ephemeral
+        ports: ["5432:5432"]
+        options: --health-cmd="pg_isready -U postgres" --health-interval=5s --health-retries=10
+    env:
+      PGPASSWORD: ${{ github.run_id }}-ephemeral
+      DATABASE_URL: postgresql+psycopg://postgres:${{ github.run_id }}-ephemeral@localhost:5432/documind_test
+      PYTHONPATH: .
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt
+      - run: |
+          psql -h localhost -U postgres -d documind_test -v ON_ERROR_STOP=1 -c 'CREATE ROLE anon; CREATE ROLE authenticated; CREATE SCHEMA storage; CREATE TABLE storage.buckets(id text,name text,public boolean,file_size_limit bigint);'
+          psql -h localhost -U postgres -d documind_test -v ON_ERROR_STOP=1 -f deploy/schema.sql
+          python deploy/check.py

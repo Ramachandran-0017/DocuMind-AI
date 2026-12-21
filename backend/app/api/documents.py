@@ -8,6 +8,7 @@ from sqlalchemy import func, select
 
 from ..config import cfg, files
 from ..db import Audit, Doc, Fields, Job, Page, Prediction, owned, public, uid
+from ..services import objects
 from ..services.parser import TYPES, validate
 from ..workers import remove, schedule
 from .auth import DB, Owner, verify
@@ -37,10 +38,8 @@ def upload(file: UploadFile, user: Owner, s: DB, tasks: BackgroundTasks):
     except ValueError as e:
         raise HTTPException(422, str(e)) from None
     doc = Doc(id=uid(), name=file.filename, user_id=user.id, ext=ext, size=len(data))
-    dest = files / doc.id
     try:
-        with dest.open("xb") as f:
-            f.write(data)
+        objects.put(doc, data)
         s.add(doc)
         s.flush()
         s.add(Job(doc_id=doc.id, status="Uploaded"))
@@ -49,7 +48,7 @@ def upload(file: UploadFile, user: Owner, s: DB, tasks: BackgroundTasks):
     except Exception:
         s.rollback()
         if not s.get(Doc, doc.id):
-            dest.unlink(missing_ok=True)
+            objects.discard(doc)
         raise
     return info(doc)
 
@@ -133,6 +132,20 @@ def text(key: str, user: Owner, s: DB):
 @router.get("/documents/{key}/download")
 def download(key: str, user: Owner, s: DB):
     d = owned(s, Doc, key, user)
+    if cfg.supabase_url:
+        from urllib.parse import quote
+
+        from fastapi import Response
+
+        return Response(
+            objects.request("GET", d),
+            media_type=TYPES[d.ext],
+            headers={
+                "Content-Disposition": "attachment; filename*=UTF-8''" + quote(d.name, safe=""),
+                "Cache-Control": "private, no-store",
+                "X-Content-Type-Options": "nosniff",
+            },
+        )
     return FileResponse(
         files / d.id,
         media_type=TYPES[d.ext],

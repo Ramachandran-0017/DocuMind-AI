@@ -9,7 +9,7 @@ from fastapi import HTTPException
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 
-from .config import cfg, files
+from .config import cfg
 from .db import (
     Audit,
     Chunk,
@@ -27,6 +27,7 @@ from .db import (
 )
 from .rag.answers import summarize
 from .rag.index import chunks, erase, index
+from .services import objects
 from .services.classifier import classify
 from .services.fields import extract_fields
 from .services.parser import extract
@@ -49,7 +50,11 @@ def schedule(s, doc, tasks):
     doc.error = None
     s.add(Job(doc_id=doc.id, status="Queued"))
     s.commit()
-    tasks.add_task(dispatch, doc.id)
+    if cfg.supabase_url:
+        dispatch(doc.id)
+        s.refresh(doc)
+    else:
+        tasks.add_task(dispatch, doc.id)
 
 
 def dispatch(key):
@@ -90,7 +95,8 @@ def process(self, key):
         d = s.get(Doc, key)
         try:
             user = s.get(User, d.user_id)
-            pages = extract(files / key, d.ext, cfg.max_pages, user.ocr)
+            with objects.local_copy(d) as path:
+                pages = extract(path, d.ext, cfg.max_pages, user.ocr)
             text = "\n".join(t for t, _ in pages)
             label, score, report = classify(text)
             d.category = label
@@ -110,11 +116,18 @@ def process(self, key):
                     (Chunk(id=uid(), page_id=p.id, text=part, position=pos), i)
                     for pos, part in chunks(t)
                 )
-            index(d, rows)
+            if not cfg.supabase_url:
+                index(d, rows)
             model = model_row(s, report)
             s.add_all(page_records)
             s.flush()
             s.add_all([c for c, _ in rows])
+            if cfg.supabase_url:
+                from .rag.index import embed
+                from .rag.postgres import store
+
+                s.flush()
+                store(s, rows, embed)
             s.add(Prediction(doc_id=key, model_id=model.id, label=label, score=score))
             s.add(Fields(doc_id=key, values=values))
             d.pages = len(pages)
@@ -151,7 +164,7 @@ def remove(s, d):
         raise HTTPException(409, "Processing in progress")
     s.commit()
     erase(d)
-    (files / d.id).unlink(missing_ok=True)
+    objects.discard(d)
     s.delete(d)
     s.commit()
 

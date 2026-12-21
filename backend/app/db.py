@@ -160,6 +160,13 @@ engine = create_engine(
     **(
         {"connect_args": {"check_same_thread": False, "timeout": 30}}
         if cfg.database_url.startswith("sqlite")
+        else {
+            "pool_size": 1,
+            "max_overflow": 1,
+            "connect_args": {"prepare_threshold": None, "sslmode": "require"},
+            "execution_options": {"schema_translate_map": {None: "documind"}},
+        }
+        if cfg.supabase_url
         else {"pool_size": 5, "max_overflow": 5}
     ),
 )

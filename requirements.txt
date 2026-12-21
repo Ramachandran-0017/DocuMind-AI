@@ -1,0 +1,16 @@
+fastapi>=0.121,<1
+sqlalchemy>=2.0,<2.1
+psycopg[binary]
+pydantic-settings
+email-validator
+pyjwt>=2.10,<3
+argon2-cffi
+python-multipart
+httpx
+celery>=5.5,<6
+pymupdf>=1.25
+pillow
+python-docx
+numpy
+onnxruntime==1.32.0
+tokenizers==0.23.3

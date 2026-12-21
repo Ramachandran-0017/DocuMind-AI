@@ -3,8 +3,6 @@ import re
 import threading
 from functools import lru_cache
 
-from qdrant_client import QdrantClient
-from qdrant_client import models as m
 from sqlalchemy import select
 
 from ..config import cfg
@@ -33,7 +31,9 @@ def encoder():
 
         from .compact import CompactEncoder
 
-        return CompactEncoder(Path("encoder"))
+        return CompactEncoder(
+            Path(__file__).resolve().parents[3] / "deploy" if cfg.supabase_url else Path("encoder")
+        )
     if cfg.embedding_model == "lexical":
         from sklearn.feature_extraction.text import HashingVectorizer
 
@@ -59,6 +59,8 @@ def embed(texts):
 
 @lru_cache
 def client():
+    from qdrant_client import QdrantClient
+
     return (
         QdrantClient(url=cfg.qdrant_url, timeout=15)
         if cfg.qdrant_url
@@ -67,6 +69,8 @@ def client():
 
 
 def scope(owner, ids, category=""):
+    from qdrant_client import models as m
+
     conditions = [
         m.FieldCondition(key="user_id", match=m.MatchValue(value=owner)),
         m.FieldCondition(key="document_id", match=m.MatchAny(any=ids)),
@@ -77,6 +81,10 @@ def scope(owner, ids, category=""):
 
 
 def erase(doc):
+    if cfg.supabase_url:
+        return
+    from qdrant_client import models as m
+
     with mutex:
         c = client()
         if c.collection_exists(collection):
@@ -88,6 +96,8 @@ def erase(doc):
 
 
 def rename_vectors(doc):
+    if cfg.supabase_url:
+        return
     with mutex:
         c = client()
         if c.collection_exists(collection):
@@ -100,6 +110,8 @@ def rename_vectors(doc):
 
 
 def index(doc, rows):
+    from qdrant_client import models as m
+
     erase(doc)
     for start in range(0, len(rows), 64):
         batch = rows[start : start + 64]
@@ -194,17 +206,22 @@ def retrieve(s, user, query, selection, category="", mode="hybrid", k=6):
     scores = {}
     if mode != "keyword":
         v = query_vector(user.id, query)
-        with mutex:
-            c = client()
-            if c.collection_exists(collection):
-                points = c.query_points(
-                    collection,
-                    query=v,
-                    query_filter=scope(user.id, ids, category),
-                    limit=k * 4,
-                    with_payload=False,
-                ).points
-                scores = {str(p.id): max(0, min(1, p.score)) for p in points}
+        if cfg.supabase_url:
+            from .postgres import nearest
+
+            scores = nearest(s, user.id, ids, category, v, k * 4)
+        else:
+            with mutex:
+                c = client()
+                if c.collection_exists(collection):
+                    points = c.query_points(
+                        collection,
+                        query=v,
+                        query_filter=scope(user.id, ids, category),
+                        limit=k * 4,
+                        with_payload=False,
+                    ).points
+                    scores = {str(p.id): max(0, min(1, p.score)) for p in points}
     if mode == "semantic":
         q = q.where(Chunk.id.in_(scores))
     elif keywords:

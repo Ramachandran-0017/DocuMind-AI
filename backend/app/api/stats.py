@@ -7,7 +7,7 @@ from pydantic import BaseModel
 from sqlalchemy import func, select
 
 from ..config import cfg
-from ..db import Audit, Chat, Doc, Job, Usage, User, now, public
+from ..db import Audit, Chat, Doc, Job, Usage, User, engine, now, public
 from ..rag.index import client, mutex
 from ..services.classifier import load
 from .auth import DB, Admin, Owner, revoke
@@ -110,8 +110,12 @@ def settings(user: Owner):
 def health():
     state = {"database": "online", "queue": "local", "vectors": "offline"}
     try:
-        with mutex:
-            client().get_collections()
+        if cfg.supabase_url:
+            with engine.connect() as conn:
+                conn.exec_driver_sql("select 1 from documind.vectors limit 1")
+        else:
+            with mutex:
+                client().get_collections()
         state["vectors"] = "online"
     except Exception:
         pass

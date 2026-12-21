@@ -20,7 +20,7 @@ async def lifespan(app):
     from .workers import recover
 
     with ThreadPoolExecutor(max_workers=1) as pool:
-        if not cfg.redis_url:
+        if not cfg.redis_url and not cfg.supabase_url:
             pool.submit(recover.run)
         yield
     if client.cache_info().currsize:
@@ -62,7 +62,13 @@ def health():
 @app.get("/api/v1/ready")
 def ready():
     with engine.connect() as c:
-        c.execute(text("select 1 from users limit 1"))
+        c.execute(
+            text(
+                "select 1 from documind.users limit 1"
+                if cfg.supabase_url
+                else "select 1 from users limit 1"
+            )
+        )
     from .services.classifier import load
 
     load()

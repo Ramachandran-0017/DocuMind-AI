@@ -14,6 +14,8 @@ class Settings(BaseSettings):
     origin: str = "http://localhost:5173"
     secure_cookie: bool = False
     redis_url: str = ""
+    supabase_url: str = ""
+    supabase_secret_key: str = Field(default="", repr=False)
     qdrant_url: str = ""
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
     embedding_revision: str = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
@@ -36,6 +38,14 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def check(self):
+        if self.supabase_url and not (
+            self.supabase_url.startswith("https://")
+            and self.supabase_secret_key
+            and self.database_url.startswith("postgresql+psycopg://")
+            and self.embedding_model == "compact"
+            and not self.redis_url
+        ):
+            raise ValueError("Invalid Supabase backend configuration")
         if self.overlap >= self.chunk_size:
             raise ValueError("Invalid overlap")
         if self.redis_url and not self.qdrant_url:
