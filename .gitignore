@@ -34,3 +34,4 @@ mlruns/
 test-results/
 playwright-report/
 /encoder/
+.vercel
