@@ -33,3 +33,4 @@ mlruns/
 *.tsbuildinfo
 test-results/
 playwright-report/
+/encoder/

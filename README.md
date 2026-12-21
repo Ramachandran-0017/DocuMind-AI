@@ -78,6 +78,12 @@ The full application described above provides accounts, persistent storage, embe
 
 Pages publishes the root of main. To rebuild, use Node 24 and run `cd browser`, `npm ci`, then `node build.mjs`. Commit the browser sources and generated workspace assets together. From the repository root, run `python scripts/build_pages.py` with a fresh _site directory followed by `python -m http.server 8182 --directory _site --bind 127.0.0.1`.
 
+## Single-container hosting
+
+The root Dockerfile combines React and FastAPI on one domain. Set an HTTPS origin in `ORIGIN` or generate a Railway domain. Attach a persistent volume at `/data` before accepting registrations. It holds SQLite, uploads, embedded Qdrant vectors and the signing key. Use a fresh volume and one replica.
+
+This profile uses quantized MiniLM, local classification, English OCR and extractive answers with citations. No paid model API is required. The defaults are 5 MB and 15 PDF pages per file. Scans and simultaneous requests may exceed a small host's limits. Use synthetic documents for public demos. SMTP and external generation are disabled by default. Check `/api/v1/ready` and test registration and uploads before switching public links.
+
 ## Docker deployment
 
 Install Docker Engine with Compose v2 or newer on a Linux host, or Docker Desktop with Linux containers. In PowerShell from the root run the following.

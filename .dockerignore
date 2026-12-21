@@ -9,3 +9,14 @@
 **/__pycache__/
 **/.env
 backend/tests/
+
+!frontend/
+!frontend/package*.json
+!frontend/src/
+!frontend/src/**
+!frontend/public/
+!frontend/public/**
+!frontend/index.html
+!frontend/tsconfig.json
+!frontend/vite.config.ts
+!scripts/hosted.sh

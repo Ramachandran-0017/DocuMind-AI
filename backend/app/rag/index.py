@@ -28,6 +28,12 @@ def chunks(text: str):
 
 @lru_cache
 def encoder():
+    if cfg.embedding_model == "compact":
+        from pathlib import Path
+
+        from .compact import CompactEncoder
+
+        return CompactEncoder(Path("encoder"))
     if cfg.embedding_model == "lexical":
         from sklearn.feature_extraction.text import HashingVectorizer
 
@@ -42,6 +48,8 @@ def encoder():
 def embed(texts):
     with mutex:
         model = encoder()
+        if cfg.embedding_model == "compact":
+            return model.encode(texts)
         if cfg.embedding_model == "lexical":
             return model.transform(texts).toarray().tolist()
         return model.encode(
