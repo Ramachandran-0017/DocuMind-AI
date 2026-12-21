@@ -3,107 +3,12 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>DocuMind AI · Document workspace</title>
-    <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="./browser/site.css" />
-    <script type="module" src="./workspace/app.js"></script>
+    <title>Open DocuMind AI</title>
+    <link rel="canonical" href="https://documind-production-b922d1c0.up.railway.app/" />
+    <meta http-equiv="refresh" content="0;url=https://documind-production-b922d1c0.up.railway.app/" />
   </head>
   <body>
-    <header>
-      <div class="brand"><i data-lucide="layers"></i>DocuMind <b>AI</b></div>
-      <span class="privacy"
-        ><i data-lucide="lock-keyhole"></i>Processed on this device</span
-      ><button id="theme" aria-label="Toggle dark mode">
-        <i data-lucide="moon"></i>
-      </button>
-    </header>
-    <main>
-      <div class="intro">
-        <div>
-          <h1>Document workspace</h1>
-          <p>Read, extract and find answers with sources.</p>
-        </div>
-        <button class="primary" id="upload">
-          <i data-lucide="upload"></i>Upload files
-        </button>
-      </div>
-      <input
-        id="files"
-        type="file"
-        hidden
-        multiple
-        accept=".pdf,.txt,.docx,.png,.jpg,.jpeg"
-      />
-      <div id="status" role="status"></div>
-      <div class="layout">
-        <aside>
-          <h2>
-            <i data-lucide="folder-open"></i>Library <span id="count"></span>
-          </h2>
-          <div id="list"></div>
-          <button id="drop">
-            <i data-lucide="cloud-upload"></i>Drop files or browse<small
-              >PDF, DOCX, TXT, PNG, JPG<br />Up to 15 MB per file</small
-            >
-          </button>
-          <p class="hint">
-            Uploads stay in this tab until you refresh or close it. Scans use
-            English OCR.
-          </p>
-          <button id="restore">Restore sample files</button>
-        </aside>
-        <section class="reader">
-          <div class="row">
-            <div>
-              <small id="kind"></small>
-              <h2 id="title"></h2>
-            </div>
-            <button
-              id="remove"
-              aria-label="Remove document"
-              title="Remove document"
-            >
-              <i data-lucide="trash-2"></i>
-            </button>
-          </div>
-          <nav>
-            <button id="fields">Overview</button
-            ><button id="text">Full text</button
-            ><button
-              id="export"
-              title="Export fields as JSON"
-              aria-label="Export fields as JSON"
-            >
-              <i data-lucide="download"></i>
-            </button>
-          </nav>
-          <div id="content"></div>
-        </section>
-        <section class="ask">
-          <h2><i data-lucide="sparkles"></i>Ask DocuMind</h2>
-          <p>
-            Find matching passages in your files. Select a source to see it in
-            context.
-          </p>
-          <select id="scope" aria-label="Search scope">
-            <option value="all">All documents</option>
-            <option value="one">Current document</option>
-          </select>
-          <form>
-            <textarea
-              aria-label="Question"
-              placeholder="Ask a question or search…"
-              required
-              maxlength="400"
-              rows="3"
-            ></textarea
-            ><button class="primary" aria-label="Ask">
-              <i data-lucide="arrow-up"></i>
-            </button>
-          </form>
-          <div id="results" aria-live="polite"></div>
-        </section>
-      </div>
-    </main>
+    <p><a href="https://documind-production-b922d1c0.up.railway.app/">Open the full DocuMind AI workspace</a></p>
+    <p><a href="./local.html">Use the browser-only reader without an account</a></p>
   </body>
 </html>

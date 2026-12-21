@@ -10,6 +10,7 @@ def build():
     output = ROOT / "_site"
     files = [
         ROOT / "index.html",
+        ROOT / "local.html",
         ROOT / "browser/site.css",
         ROOT / "docs/index.html",
         *(ROOT / "workspace").glob("*.js"),

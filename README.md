@@ -1,6 +1,6 @@
 # DocuMind AI
 
-**[Open the live workspace](https://ramachandran-0017.github.io/DocuMind-AI/)** · Upload a document or try the samples immediately. No account required.
+**[Open the live workspace](https://ramachandran-0017.github.io/DocuMind-AI/)** · Create an account to save documents, search and ask questions with citations. The free server can take a moment to wake up. For private, on-device reading, use the [account-free reader](https://ramachandran-0017.github.io/DocuMind-AI/local.html).
 
 **Search scans and office files, review structured records, and trace an answer to its page.** A Python and TypeScript portfolio project for document processing, supervised learning and retrieval-augmented generation (RAG).
 
@@ -72,7 +72,9 @@ For a disconnected demo after caching MiniLM, set `$env:HF_HUB_OFFLINE="1"`. The
 
 ## GitHub Pages workspace
 
-The [browser workspace](https://ramachandran-0017.github.io/DocuMind-AI/) reads PDF, DOCX, TXT, JPG and PNG files in the current tab. It uses PDF.js, local English OCR, labeled field extraction and keyword-ranked excerpts with links to the source text. Refreshing clears uploaded files. Export JSON to keep the extracted text. Uploads are limited to 15 MB each, 80 PDF pages and one million extracted characters. OCR can make mistakes.
+The main Pages link opens the [hosted React and FastAPI app](https://documind-production-b922d1c0.up.railway.app/). The hosted demo stores files on the server and uses local extractive answers. Please use sample documents. Email password recovery is disabled.
+
+The [browser workspace](https://ramachandran-0017.github.io/DocuMind-AI/local.html) reads PDF, DOCX, TXT, JPG and PNG files in the current tab. It uses PDF.js, local English OCR, labeled field extraction and keyword-ranked excerpts with links to the source text. Refreshing clears uploaded files. Export JSON to keep the extracted text. Uploads are limited to 15 MB each, 80 PDF pages and one million extracted characters. OCR can make mistakes.
 
 The full application described above provides accounts, persistent storage, embeddings and generative answers. It requires a separate backend deployment.
 

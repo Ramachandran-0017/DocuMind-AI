@@ -3,9 +3,9 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["index.html", "browser/**", "workspace/**", "docs/samples/**", "scripts/build_pages.py", ".github/workflows/pages.yml"]
+    paths: ["index.html", "local.html", "browser/**", "workspace/**", "docs/samples/**", "scripts/build_pages.py", ".github/workflows/pages.yml"]
   pull_request:
-    paths: ["index.html", "browser/**", "workspace/**", "docs/samples/**", "scripts/build_pages.py", ".github/workflows/pages.yml"]
+    paths: ["index.html", "local.html", "browser/**", "workspace/**", "docs/samples/**", "scripts/build_pages.py", ".github/workflows/pages.yml"]
 permissions:
   contents: read
 jobs:
