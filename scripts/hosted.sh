@@ -17,4 +17,14 @@ if [ -z "${JWT_SECRET:-}" ]; then
   export JWT_SECRET="$(cat /data/session.key)"
 fi
 alembic -c backend/alembic.ini upgrade head
+if [ -n "${RAILWAY_PUBLIC_DOMAIN:-}" ]; then
+  python - <<'PY'
+from sqlalchemy import func, select
+from app.db import Session, User, Doc
+with Session() as session:
+    users = session.scalar(select(func.count()).select_from(User))
+    docs = session.scalar(select(func.count()).select_from(Doc))
+    print(f"migration_counts users={users} documents={docs}")
+PY
+fi
 exec uvicorn app.hosted:app --host 0.0.0.0 --port "${PORT:-8000}" --workers 1 --no-access-log
