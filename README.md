@@ -72,7 +72,7 @@ For a disconnected demo after caching MiniLM, set `$env:HF_HUB_OFFLINE="1"`. The
 
 ## GitHub Pages workspace
 
-The main Pages link opens the [hosted React and FastAPI app](https://documind-production-b922d1c0.up.railway.app/). The hosted demo stores files on the server and uses local extractive answers. Please use sample documents. Email password recovery is disabled.
+The main Pages link opens the [hosted React and FastAPI app](https://documind-ai-kohl.vercel.app/). The hosted demo uses Vercel Hobby and Supabase Free. Accounts, extracted text and search vectors live in PostgreSQL with pgvector. Uploaded files use private Supabase Storage. Uploads are limited to 4 MB and 15 PDF pages. Answers use extractive retrieval with citations. See the [deployment notes](deploy/README.md). Please use sample documents. Email password recovery is disabled.
 
 The [browser workspace](https://ramachandran-0017.github.io/DocuMind-AI/local.html) reads PDF, DOCX, TXT, JPG and PNG files in the current tab. It uses PDF.js, local English OCR, labeled field extraction and keyword-ranked excerpts with links to the source text. Refreshing clears uploaded files. Export JSON to keep the extracted text. Uploads are limited to 15 MB each, 80 PDF pages and one million extracted characters. OCR can make mistakes.
 
